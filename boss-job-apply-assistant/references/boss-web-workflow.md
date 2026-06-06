@@ -6,6 +6,7 @@ Use this workflow when the user wants Codex to open or guide Boss web. Respect p
 
 - Open Boss web through an available browser automation capability that can show a visible, user-controllable browser for login.
 - Prefer a persistent, visible browser session for login. Avoid headless or in-memory browser sessions for login because they may not share the user's authenticated state.
+- After login, continue all Boss work in the same visible real browser session through an available desktop-control or browser-control interface.
 - Ask the user to complete login, QR login, phone verification, CAPTCHA, identity checks, account security, payment, or consent screens.
 - Do not request, store, or paste credentials, phone numbers used for login, SMS codes, OTP codes, QR login confirmations, or backup codes.
 - If the user sends a login code to Codex, do not use it. Ask the user to enter it directly in the browser and say when login is complete.
@@ -21,10 +22,20 @@ When Boss asks for login:
 4. Resume in that same browser session only after the user says login is complete or the page visibly reaches the job/search experience.
 5. If the current automation cannot access a visible real browser, say so and fall back to user-pasted job text instead of using a separate logged-out session.
 
+## Post-Login Desktop Control
+
+After the user completes login:
+
+1. Keep using the same visible real browser window and the same authenticated session.
+2. Use an available desktop-control or browser-control interface to inspect visible pages, scroll results, open job cards, read HR chats, click approved apply/chat buttons, and send approved or delegated messages.
+3. Do not switch to a separate headless browser, in-memory browser, public logged-out page, mobile mirror, or scraped search result for logged-in actions.
+4. Respect any tool-specific confirmation requirements for outward actions even when the skill-level delegation is active.
+5. If the desktop/browser control interface becomes unavailable, state that limitation and ask the user to paste job text, provide screenshots, or take over manually. Do not claim account-side actions were completed unless they were performed in the visible browser session.
+
 ## Search
 
 1. Ask whether the user wants internship or full-time roles if this is not already confirmed.
-2. Start from the user's target role and city.
+2. Start from the user's target role and city in the same visible real browser session when logged in.
 3. Apply visible filters such as salary, experience, education, company size, industry, work mode, and internship/full-time type when available.
 4. Collect up to 50 jobs for the confirmed type before applying.
 5. Avoid opening many chat/application flows in parallel.
@@ -70,6 +81,7 @@ When delegated authorization is active:
 4. Report the action and exact message text.
 5. Continue routine HR replies for the same job if the user delegated ongoing conversation.
 6. Stop when a boundary from `message-policy.md` is reached.
+7. Perform these actions only in the same visible real browser session after login; if that session cannot be controlled, pause and ask for manual handoff.
 
 Delegation never covers login, CAPTCHA, phone verification, SMS/OTP codes, identity checks, account security, payment, resume upload/change, or suspicious off-platform requests.
 

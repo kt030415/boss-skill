@@ -4,7 +4,7 @@
 
 Create a Codex skill in this repository that helps the user use Boss web more efficiently for job search, resume-based job matching, application preparation, and HR conversation drafting.
 
-The skill must use a semi-automated browser workflow: Codex may ask whether the user wants internship or full-time roles, open Boss web, screen 50-job batches, score and rank jobs, draft messages, and execute applications or HR messages after either per-action confirmation or bounded user delegation for a specific job or scored batch.
+The skill must use a semi-automated browser workflow: Codex may ask whether the user wants internship or full-time roles, open Boss web, let the user log in through a visible real browser, continue every post-login search and action in that same visible browser through a desktop/browser control interface, screen 50-job batches, score and rank jobs, draft messages, and execute applications or HR messages after either per-action confirmation or bounded user delegation for a specific job or scored batch.
 
 ## Scope
 
@@ -13,6 +13,7 @@ The skill supports:
 - Reading a user-provided resume/profile file and job preferences.
 - Asking whether the user wants internship or full-time roles before searching.
 - Opening Boss web in a browser-capable Codex environment when available, using a visible real browser page for user login.
+- Continuing all post-login browsing, screening, applying, messaging, and HR replies in that same visible real browser through an available desktop-control or browser-control interface.
 - Searching jobs by role, city, salary, experience level, company filters, and user preferences.
 - Screening up to 50 jobs per batch for the confirmed job type.
 - Evaluating each job against the user's resume and preferences.
@@ -25,6 +26,7 @@ The skill supports:
 The skill does not support:
 
 - Fully automatic mass applications to unspecified jobs or jobs outside the confirmed internship/full-time type.
+- Switching to a separate headless, in-memory, public, logged-out, or scraped session after the user logs in.
 - Sending messages without either user review or bounded delegation.
 - Inventing or exaggerating user experience, education, skills, salary history, identity, availability, or work authorization.
 - Bypassing Boss login, anti-bot controls, rate limits, CAPTCHA, or platform restrictions.
@@ -60,9 +62,12 @@ No scripts are required for the first version. Browser work is too platform-depe
    - Let the user handle login, CAPTCHA, verification, or any sensitive authentication step.
    - Never ask for or enter phone/SMS/OTP codes; the user must type them directly in the browser.
    - Never request or store Boss credentials.
+   - After the user confirms login, continue in that same visible browser session using a desktop-control or browser-control interface for search, scrolling, job inspection, applications, messages, and HR replies.
+   - If same-session control is unavailable, say so and fall back to pasted text, screenshots, or manual handoff rather than using a separate logged-out/headless session.
 
 3. Search and inspect jobs:
    - Use the user's target roles and filters.
+   - Operate in the same visible real browser session once logged in.
    - Screen up to 50 jobs in the confirmed internship/full-time type.
    - Capture title, company, city, salary, experience, education, job description, required skills, benefits, and HR status when visible.
 
@@ -78,7 +83,7 @@ No scripts are required for the first version. Browser work is too platform-depe
    - Before any outward action, show the exact target job/company and exact message text, then ask for explicit approval unless a specific delegated command is active.
 
 6. Execute confirmed actions:
-   - Only after the user approves or delegates the exact job/action, Codex may click apply/chat/send for that specific job and message.
+   - Only after the user approves or delegates the exact job/action, Codex may click apply/chat/send for that specific job and message in the same visible real browser session.
    - Under batch delegation, apply only to eligible `apply` jobs in score order, defaulting to at most 15 applications per 50-job batch unless the user sets another cap.
    - After executing, record a compact local summary in the conversation or a user-specified tracking file if requested.
 
@@ -118,6 +123,7 @@ For a 50-job batch, the skill should return a sorted ranking table with score, d
 ## Error Handling
 
 - If Boss blocks automation, ask the user to take over manually and continue from visible page context when possible.
+- If the desktop/browser control interface cannot access the logged-in visible browser, state the limitation and switch to pasted job text, screenshots, or manual handoff. Do not claim logged-in actions were completed.
 - If login or CAPTCHA appears, stop and ask the user to complete it.
 - If the user sends a login verification code to Codex, do not use it; ask the user to enter it directly in the browser.
 - If job details are ambiguous, mark uncertainty rather than guessing.
@@ -136,6 +142,6 @@ Validate the skill without sending real applications:
 
 ## Open Decisions
 
-The first version will not include a deterministic browser script. Add one later only if the repeated browser steps become stable and safe enough to automate.
+The first version will not include a deterministic browser script. Use available desktop/browser control for the visible real browser when possible; add a script later only if the repeated browser steps become stable and safe enough to automate.
 
 The first version will not create a real resume file. It will include only a privacy-safe template and instruct the user to store real resume/profile data outside the skill package.

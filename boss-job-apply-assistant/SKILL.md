@@ -1,6 +1,6 @@
 ---
 name: boss-job-apply-assistant
-description: Semi-automated Boss web job application assistant for resume-based job search, 50-job batch screening, job fit scoring, application preparation, direct user-authorized applications, and HR conversation drafting. Use when Codex needs to ask whether the user wants internship or full-time roles, open or guide Boss web workflows, inspect and rank batches of job postings, compare jobs to a user resume/profile, draft truthful personalized HR messages, track application decisions, or help the user apply and chat on Boss with either per-action approval or a bounded delegated authorization from the user.
+description: Semi-automated Boss web job application assistant for resume-based job search, same-session real-browser operation after login, 50-job batch screening, job fit scoring, application preparation, direct user-authorized applications, and HR conversation drafting. Use when Codex needs to ask whether the user wants internship or full-time roles, open or guide Boss web workflows, continue after login in the visible real browser through desktop/browser control, inspect and rank batches of job postings, compare jobs to a user resume/profile, draft truthful personalized HR messages, track application decisions, or help the user apply and chat on Boss with either per-action approval or a bounded delegated authorization from the user.
 ---
 
 # Boss Job Apply Assistant
@@ -10,6 +10,10 @@ description: Semi-automated Boss web job application assistant for resume-based 
 Use this skill to help the user search Boss web, compare jobs to their resume, draft HR messages, prepare applications, and execute user-authorized applications. Keep the workflow semi-automated by default: inspect and draft freely, then either pause for approval or proceed under a bounded delegated authorization.
 
 Never upload or change resumes, edit account data, bypass verification, request or enter phone/SMS/OTP codes, handle payment/identity screens, or invent user facts. For login, open a visible real browser page for the user to control, then let the user handle phone verification, CAPTCHA, identity checks, payment prompts, consent screens, and account-security steps directly in that browser.
+
+After the user completes login, keep all later Boss work in that same visible real browser session. Use an available desktop-control or browser-control interface to read pages, scroll, inspect jobs, score candidates, click approved apply/chat controls, send approved or delegated messages, and continue routine HR replies. Do not switch to a separate headless, in-memory, logged-out, or scraped public session after login.
+
+If same-session desktop/browser control is unavailable after login, state the limitation clearly and fall back to user-pasted job text, screenshots, or manual handoff instructions. Do not claim to have inspected, applied, or sent messages in the logged-in account unless the action was actually completed in the visible real browser session.
 
 ## Inputs
 
@@ -70,7 +74,9 @@ Load only the reference needed for the current step:
    - Open the real Boss login page and hand control to the user for login, CAPTCHA, phone verification, QR code login, SMS/OTP code entry, or account security.
    - If the user sends a login code to Codex, do not use it; ask the user to type it directly into the browser.
    - Resume in the same visible browser session after the user says login is complete.
-   - If browser automation is unavailable or blocked, ask the user to paste the job text.
+   - After login, perform search, scrolling, job inspection, ranking, approved apply clicks, approved message sends, and delegated HR replies in that same real browser through the available desktop/browser control interface.
+   - Do not move post-login work into a separate headless, in-memory, public, or logged-out browser session.
+   - If same-session desktop/browser control is unavailable or blocked, say so and ask the user to paste job text or provide screenshots instead of pretending to operate the account.
 
 4. Screen one 50-job batch.
    - Collect up to 50 visible jobs for the confirmed job type.
@@ -86,6 +92,7 @@ Load only the reference needed for the current step:
 6. Apply in descending score order when delegated.
    - If the user has delegated batch application, apply only to eligible `apply` jobs in score order.
    - Default to at most 15 applications per 50-job batch unless the user provides a different cap.
+   - Execute each application and message in the same visible real browser session used after login.
    - Report every application and message sent.
 
 7. Inspect individual jobs as needed.
@@ -110,7 +117,7 @@ Load only the reference needed for the current step:
    - Treat broad replies like "continue" as approval only when there is exactly one visible action and the exact message/action has just been shown.
 
 11. Execute only the approved action.
-   - After approval or delegated authorization, click or send only the approved item.
+   - After approval or delegated authorization, click or send only the approved item in the same visible real browser session.
    - Report what was done and note any uncertainty or site response.
 
 ## Confirmation Card
