@@ -29,13 +29,27 @@ Capture:
 
 ## Outward Actions
 
-Pause before clicking buttons such as "立即沟通", "投递", "发送", resume upload, or any equivalent outward action. Show the confirmation card from `SKILL.md`.
+Pause before clicking buttons such as "立即沟通", "投递", "发送", resume upload, or any equivalent outward action unless the user has delegated the exact active job/action.
 
-Only execute a browser action after the user approves that exact action for the active job.
+Execute a browser action only after the user approves that exact action or gives a specific delegated command such as "投递5" for the active numbered candidate.
+
+Do not treat vague commands as delegation when multiple jobs or messages are possible. Ask the user to choose the job number or company.
+
+## Delegated Apply and Chat
+
+When delegated authorization is active:
+
+1. Re-check that the active job/company matches the user's command.
+2. Send the prepared truthful opening message or click the approved apply/start-chat button.
+3. Report the action and exact message text.
+4. Continue routine HR replies for the same job if the user delegated ongoing conversation.
+5. Stop when a boundary from `message-policy.md` is reached.
+
+Delegation never covers login, CAPTCHA, phone verification, identity checks, account security, payment, resume upload/change, or suspicious off-platform requests.
 
 ## Fallbacks
 
 - If browser automation is unavailable, ask the user to paste job text.
 - If the site blocks automation, ask the user to take over and continue from visible page context.
 - If a page changes after approval, pause again and confirm the new visible action.
-- If HR replies, draft a response but do not send until the user approves.
+- If HR replies and no delegated conversation is active, draft a response but do not send until the user approves.

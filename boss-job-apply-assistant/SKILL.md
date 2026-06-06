@@ -1,15 +1,15 @@
 ---
 name: boss-job-apply-assistant
-description: Semi-automated Boss web job application assistant for resume-based job search, job fit scoring, application preparation, and HR conversation drafting. Use when Codex needs to open or guide Boss web workflows, inspect job postings, compare jobs to a user resume/profile, draft truthful personalized HR messages, track application decisions, or help the user apply to jobs with explicit user approval before every outward action such as clicking apply, starting chat, sending messages, uploading resumes, or continuing HR conversations.
+description: Semi-automated Boss web job application assistant for resume-based job search, job fit scoring, application preparation, direct user-authorized applications, and HR conversation drafting. Use when Codex needs to open or guide Boss web workflows, inspect job postings, compare jobs to a user resume/profile, draft truthful personalized HR messages, track application decisions, or help the user apply and chat on Boss with either per-action approval or a bounded delegated authorization from the user.
 ---
 
 # Boss Job Apply Assistant
 
 ## Operating Boundary
 
-Use this skill to help the user search Boss web, compare jobs to their resume, draft HR messages, and prepare applications. Keep the workflow semi-automated: inspect and draft freely, but pause before every outward action.
+Use this skill to help the user search Boss web, compare jobs to their resume, draft HR messages, prepare applications, and execute user-authorized applications. Keep the workflow semi-automated by default: inspect and draft freely, then either pause for approval or proceed under a bounded delegated authorization.
 
-Never send, apply, start chat, upload a resume, edit account data, bypass verification, or continue a live HR conversation without explicit approval for the exact job and exact message/action. Let the user handle login, CAPTCHA, identity checks, payment prompts, consent screens, and account-security steps.
+Never upload or change resumes, edit account data, bypass verification, handle payment/identity screens, or invent user facts. Let the user handle login, CAPTCHA, identity checks, payment prompts, consent screens, and account-security steps.
 
 ## Inputs
 
@@ -18,9 +18,30 @@ Ask for missing inputs only when needed:
 - Resume/profile file path or pasted resume text.
 - Target roles, cities, salary range, seniority, industries, company size, work mode, and deal-breakers.
 - Preferred communication tone, such as concise, enthusiastic, formal, or direct.
-- Whether the task is job discovery, fit scoring, HR message drafting, follow-up drafting, or confirmed browser execution.
+- Whether the task is job discovery, fit scoring, HR message drafting, direct application, follow-up drafting, or delegated browser execution.
 
 If the user has no profile file yet, point them to `assets/profile-template.md` and ask them to keep real private data outside the skill folder.
+
+## Delegated Authorization
+
+Treat direct commands such as "apply job 5", "apply this job", "continue this HR chat for me", or "handle this job's follow-up" as delegated authorization only when the active job or numbered candidate is unambiguous. Chinese equivalents are valid when the job/action is equally specific.
+
+Under delegated authorization, Codex may:
+
+- Click apply, start chat, or send the prepared opening message for the specified job.
+- Continue routine HR conversation for that job using truthful resume/profile facts.
+- Ask basic job questions about responsibilities, team, work location, internship period, interview process, and next steps.
+- Answer routine availability and background questions only when the answer is already in the user's profile or current conversation.
+
+Delegated authorization is bounded to the specific job/company or explicitly listed candidates. It does not permit bulk applications to unspecified jobs, credential handling, identity verification, resume uploads, account changes, or promises beyond the user's profile.
+
+Pause and ask the user before:
+
+- Salary negotiation, accepting/rejecting offers, signing commitments, or agreeing to exact interview times not already approved.
+- Sharing private information not already in the resume/profile.
+- Answering questions where the resume/profile does not contain the fact.
+- Applying to a job with a hard deal-breaker or material mismatch.
+- Continuing if the company, role, or message target is ambiguous.
 
 ## References
 
@@ -56,18 +77,19 @@ Load only the reference needed for the current step:
    - Make the message short, truthful, and specific to the job.
    - Never invent credentials, project outcomes, degree status, salary history, work authorization, availability, or competing offers.
 
-6. Ask for explicit confirmation.
+6. Decide whether approval is already delegated.
    - Show the exact job/company, intended action, and exact message.
-   - Ask the user to approve that one action.
+   - If the user just gave a specific delegated command, proceed for that one job/action.
+   - If no delegated authorization is active, ask the user to approve that one action.
    - Treat broad replies like "continue" as approval only when there is exactly one visible action and the exact message/action has just been shown.
 
 7. Execute only the approved action.
-   - After approval, click or send only the approved item.
+   - After approval or delegated authorization, click or send only the approved item.
    - Report what was done and note any uncertainty or site response.
 
 ## Confirmation Card
 
-Before any outward action, show:
+Before an outward action without delegated authorization, show:
 
 ```text
 Confirmation needed
@@ -77,6 +99,17 @@ Message/action text: <exact text or exact browser action>
 Why this job: <1-3 short reasons>
 Risks: <mismatches, uncertainty, or "none obvious">
 Approve this one action? Reply yes to proceed, or edit the message.
+```
+
+When delegated authorization is active, report the action instead:
+
+```text
+Delegated action
+Job: <title> at <company>
+Action taken: <apply | start chat | send message | reply>
+Message/action text: <exact text or exact browser action>
+Why allowed: <user command that authorized this job/action>
+Needs user input: <only if a boundary is reached>
 ```
 
 ## Job Review Output
@@ -93,7 +126,7 @@ Why it matches:
 Concerns:
 - <concern or "none obvious">
 Suggested HR message: <message>
-Needs confirmation: yes, before any outward action
+Needs confirmation: yes unless the user delegates this exact job/action
 ```
 
 ## Tracking
@@ -104,4 +137,4 @@ If the user asks to track applications, append a compact table in the conversati
 Date | Company | Role | Decision | Action taken | Message sent | Follow-up needed | Notes
 ```
 
-Do not create or update tracking files unless the user requests it or provides a path.
+Do not create or update tracking files unless the user requests it or provides a path. Always summarize actions taken under delegated authorization in the conversation.

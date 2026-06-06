@@ -4,7 +4,7 @@
 
 Create a Codex skill in this repository that helps the user use Boss web more efficiently for job search, resume-based job matching, application preparation, and HR conversation drafting.
 
-The skill must use a semi-automated browser workflow: Codex may open Boss web, search and inspect jobs, score fit, and draft messages, but it must not submit applications, click "send", start chats, or continue HR conversations without explicit user confirmation for each outward action.
+The skill must use a semi-automated browser workflow: Codex may open Boss web, search and inspect jobs, score fit, draft messages, and execute applications or HR messages after either per-action confirmation or bounded user delegation for a specific job.
 
 ## Scope
 
@@ -17,12 +17,12 @@ The skill supports:
 - Producing a fit score, risks, missing requirements, and recommended action.
 - Drafting concise, truthful, personalized HR opening messages.
 - Drafting follow-up replies based on HR messages.
-- Pausing for user approval before any application, chat initiation, or message send.
+- Pausing for user approval before any application, chat initiation, or message send unless the user has delegated that exact job/action, such as "投递5".
 
 The skill does not support:
 
-- Fully automatic mass applications.
-- Sending messages without user review.
+- Fully automatic mass applications to unspecified jobs.
+- Sending messages without either user review or bounded delegation.
 - Inventing or exaggerating user experience, education, skills, salary history, identity, availability, or work authorization.
 - Bypassing Boss login, anti-bot controls, rate limits, CAPTCHA, or platform restrictions.
 - Storing Boss credentials or sensitive resume data inside the skill package.
@@ -33,7 +33,7 @@ Create a skill folder named `boss-job-apply-assistant` in the repository root.
 
 The skill contains:
 
-- `SKILL.md`: Trigger description, workflow, browser operating rules, human-confirmation gates, and output format.
+- `SKILL.md`: Trigger description, workflow, browser operating rules, human-confirmation/delegation gates, and output format.
 - `references/job-fit-rubric.md`: Scoring rubric for resume-to-job matching.
 - `references/message-policy.md`: Rules for HR communication drafts.
 - `references/boss-web-workflow.md`: Browser workflow, state handling, and fallback behavior.
@@ -67,23 +67,25 @@ No scripts are required for the first version. Browser work is too platform-depe
 5. Draft user-approved actions:
    - For good matches, draft a tailored HR opening message.
    - For HR replies, draft a truthful response in the user's voice.
-   - Before any outward action, show the exact target job/company and exact message text, then ask for explicit approval.
+   - Before any outward action, show the exact target job/company and exact message text, then ask for explicit approval unless a specific delegated command is active.
 
 6. Execute confirmed actions:
-   - Only after the user approves, Codex may click apply/chat/send for that specific job and message.
+   - Only after the user approves or delegates the exact job/action, Codex may click apply/chat/send for that specific job and message.
    - After executing, record a compact local summary in the conversation or a user-specified tracking file if requested.
 
-## Human Confirmation Gates
+## Human Confirmation And Delegation Gates
 
 The skill must pause and ask for approval before:
 
-- Clicking "立即沟通", "投递", "发送", or equivalent outward actions.
+- Clicking "立即沟通", "投递", "发送", or equivalent outward actions when no specific delegated command is active.
 - Sending any HR message or follow-up.
 - Uploading or changing a resume.
 - Applying to a job that has material mismatch, such as salary below minimum, wrong city, wrong seniority, or missing must-have requirements.
 - Taking any action on pages that look like payment, identity verification, account security, or consent screens.
 
-Approval must be specific. "Continue" is not enough for multiple jobs. The user must approve the exact job and exact message/action.
+Approval or delegation must be specific. "Continue" is not enough for multiple jobs. Commands such as "投递5" authorize only that numbered candidate if the job/company is unambiguous.
+
+Under delegated authorization, Codex may continue routine HR conversation for the same job, but must pause for salary negotiation, offer decisions, contract terms, identity/account steps, private information beyond the resume/profile, suspicious off-platform requests, or facts not available in the resume/profile.
 
 ## Job Fit Output
 
