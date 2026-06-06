@@ -21,10 +21,23 @@ When Boss asks for login:
 
 ## Search
 
-1. Start from the user's target role and city.
-2. Apply visible filters such as salary, experience, education, company size, industry, and work mode when available.
-3. Inspect one job at a time.
-4. Avoid opening many chat/application flows in parallel.
+1. Ask whether the user wants internship or full-time roles if this is not already confirmed.
+2. Start from the user's target role and city.
+3. Apply visible filters such as salary, experience, education, company size, industry, work mode, and internship/full-time type when available.
+4. Collect up to 50 jobs for the confirmed type before applying.
+5. Avoid opening many chat/application flows in parallel.
+
+## Batch Screening
+
+For each batch:
+
+1. Collect up to 50 visible jobs matching the confirmed job type.
+2. Deduplicate obvious repeated postings.
+3. Score every job with `job-fit-rubric.md`.
+4. Sort by score from high to low.
+5. Apply only to eligible `apply` jobs in descending score order when delegated.
+6. Default to at most 15 applications per 50-job batch unless the user sets a different cap.
+7. Stop if login, CAPTCHA, identity, account security, suspicious request, or browser block appears.
 
 ## Inspect One Job
 
@@ -50,10 +63,11 @@ Do not treat vague commands as delegation when multiple jobs or messages are pos
 When delegated authorization is active:
 
 1. Re-check that the active job/company matches the user's command.
-2. Send the prepared truthful opening message or click the approved apply/start-chat button.
-3. Report the action and exact message text.
-4. Continue routine HR replies for the same job if the user delegated ongoing conversation.
-5. Stop when a boundary from `message-policy.md` is reached.
+2. For batch delegation, re-check that the job belongs to the confirmed internship/full-time type and meets the apply threshold.
+3. Send the prepared truthful opening message or click the approved apply/start-chat button.
+4. Report the action and exact message text.
+5. Continue routine HR replies for the same job if the user delegated ongoing conversation.
+6. Stop when a boundary from `message-policy.md` is reached.
 
 Delegation never covers login, CAPTCHA, phone verification, SMS/OTP codes, identity checks, account security, payment, resume upload/change, or suspicious off-platform requests.
 

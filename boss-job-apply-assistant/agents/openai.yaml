@@ -1,4 +1,4 @@
 interface:
   display_name: "Boss Job Apply Assistant"
   short_description: "Boss search with safe HR drafts"
-  default_prompt: "Use $boss-job-apply-assistant to inspect Boss jobs, score fit from my resume, draft HR messages, and directly apply or chat when I delegate a specific job."
+  default_prompt: "Use $boss-job-apply-assistant to ask internship vs full-time, screen 50 Boss jobs, rank them by fit, and apply in score order when delegated."

@@ -4,24 +4,27 @@
 
 Create a Codex skill in this repository that helps the user use Boss web more efficiently for job search, resume-based job matching, application preparation, and HR conversation drafting.
 
-The skill must use a semi-automated browser workflow: Codex may open Boss web, search and inspect jobs, score fit, draft messages, and execute applications or HR messages after either per-action confirmation or bounded user delegation for a specific job.
+The skill must use a semi-automated browser workflow: Codex may ask whether the user wants internship or full-time roles, open Boss web, screen 50-job batches, score and rank jobs, draft messages, and execute applications or HR messages after either per-action confirmation or bounded user delegation for a specific job or scored batch.
 
 ## Scope
 
 The skill supports:
 
 - Reading a user-provided resume/profile file and job preferences.
+- Asking whether the user wants internship or full-time roles before searching.
 - Opening Boss web in a browser-capable Codex environment when available.
 - Searching jobs by role, city, salary, experience level, company filters, and user preferences.
+- Screening up to 50 jobs per batch for the confirmed job type.
 - Evaluating each job against the user's resume and preferences.
 - Producing a fit score, risks, missing requirements, and recommended action.
+- Sorting jobs by score and applying to eligible jobs in descending score order when delegated.
 - Drafting concise, truthful, personalized HR opening messages.
 - Drafting follow-up replies based on HR messages.
 - Pausing for user approval before any application, chat initiation, or message send unless the user has delegated that exact job/action, such as "投递5".
 
 The skill does not support:
 
-- Fully automatic mass applications to unspecified jobs.
+- Fully automatic mass applications to unspecified jobs or jobs outside the confirmed internship/full-time type.
 - Sending messages without either user review or bounded delegation.
 - Inventing or exaggerating user experience, education, skills, salary history, identity, availability, or work authorization.
 - Bypassing Boss login, anti-bot controls, rate limits, CAPTCHA, or platform restrictions.
@@ -47,6 +50,7 @@ No scripts are required for the first version. Browser work is too platform-depe
 
 1. Collect inputs:
    - Ask for or locate the resume/profile file.
+   - Ask whether the user wants internship or full-time roles before search.
    - Ask for target roles, cities, salary range, industries, company size, work mode, and deal-breakers if missing.
    - Ask whether the user wants job discovery, message drafting, or both.
 
@@ -58,11 +62,12 @@ No scripts are required for the first version. Browser work is too platform-depe
 
 3. Search and inspect jobs:
    - Use the user's target roles and filters.
-   - Inspect one job at a time.
+   - Screen up to 50 jobs in the confirmed internship/full-time type.
    - Capture title, company, city, salary, experience, education, job description, required skills, benefits, and HR status when visible.
 
 4. Score fit:
    - Apply the rubric from `references/job-fit-rubric.md`.
+   - Sort jobs by score from high to low.
    - Produce a short decision: apply, maybe, skip.
    - Explain the top match reasons and top concerns.
 
@@ -73,6 +78,7 @@ No scripts are required for the first version. Browser work is too platform-depe
 
 6. Execute confirmed actions:
    - Only after the user approves or delegates the exact job/action, Codex may click apply/chat/send for that specific job and message.
+   - Under batch delegation, apply only to eligible `apply` jobs in score order, defaulting to at most 15 applications per 50-job batch unless the user sets another cap.
    - After executing, record a compact local summary in the conversation or a user-specified tracking file if requested.
 
 ## Human Confirmation And Delegation Gates
@@ -85,7 +91,7 @@ The skill must pause and ask for approval before:
 - Applying to a job that has material mismatch, such as salary below minimum, wrong city, wrong seniority, or missing must-have requirements.
 - Taking any action on pages that look like payment, identity verification, account security, or consent screens.
 
-Approval or delegation must be specific. "Continue" is not enough for multiple jobs. Commands such as "投递5" authorize only that numbered candidate if the job/company is unambiguous.
+Approval or delegation must be specific. "Continue" is not enough for multiple jobs. Commands such as "投递5" authorize only that numbered candidate if the job/company is unambiguous. Batch delegation requires confirmed job type, 50-job screening, scoring, sorting, and apply-threshold filtering.
 
 Under delegated authorization, Codex may continue routine HR conversation for the same job, but must pause for salary negotiation, offer decisions, contract terms, identity/account steps, private information beyond the resume/profile, suspicious off-platform requests, or facts not available in the resume/profile.
 
@@ -97,6 +103,7 @@ For each inspected job, the skill should return:
 
 ```text
 Job: <title> at <company>
+Target type: internship | full-time
 Decision: apply | maybe | skip
 Fit score: <0-100>
 Why it matches: <2-4 bullets>
@@ -104,6 +111,8 @@ Concerns: <0-3 bullets>
 Suggested message: <short HR message>
 Needs confirmation: yes, before sending
 ```
+
+For a 50-job batch, the skill should return a sorted ranking table with score, decision, company, role, key reason, and risk. Only `apply` jobs above threshold can be sent under delegated batch mode.
 
 ## Error Handling
 

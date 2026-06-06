@@ -1,6 +1,6 @@
 ---
 name: boss-job-apply-assistant
-description: Semi-automated Boss web job application assistant for resume-based job search, job fit scoring, application preparation, direct user-authorized applications, and HR conversation drafting. Use when Codex needs to open or guide Boss web workflows, inspect job postings, compare jobs to a user resume/profile, draft truthful personalized HR messages, track application decisions, or help the user apply and chat on Boss with either per-action approval or a bounded delegated authorization from the user.
+description: Semi-automated Boss web job application assistant for resume-based job search, 50-job batch screening, job fit scoring, application preparation, direct user-authorized applications, and HR conversation drafting. Use when Codex needs to ask whether the user wants internship or full-time roles, open or guide Boss web workflows, inspect and rank batches of job postings, compare jobs to a user resume/profile, draft truthful personalized HR messages, track application decisions, or help the user apply and chat on Boss with either per-action approval or a bounded delegated authorization from the user.
 ---
 
 # Boss Job Apply Assistant
@@ -16,6 +16,7 @@ Never upload or change resumes, edit account data, bypass verification, request 
 Ask for missing inputs only when needed:
 
 - Resume/profile file path or pasted resume text.
+- Target job type: internship or full-time. Ask this before searching if missing.
 - Target roles, cities, salary range, seniority, industries, company size, work mode, and deal-breakers.
 - Preferred communication tone, such as concise, enthusiastic, formal, or direct.
 - Whether the task is job discovery, fit scoring, HR message drafting, direct application, follow-up drafting, or delegated browser execution.
@@ -33,7 +34,7 @@ Under delegated authorization, Codex may:
 - Ask basic job questions about responsibilities, team, work location, internship period, interview process, and next steps.
 - Answer routine availability and background questions only when the answer is already in the user's profile or current conversation.
 
-Delegated authorization is bounded to the specific job/company or explicitly listed candidates. It does not permit bulk applications to unspecified jobs, credential handling, phone/SMS/OTP code handling, identity verification, resume uploads, account changes, or promises beyond the user's profile.
+Delegated authorization is bounded to the specific job/company, explicitly listed candidates, or a scored 50-job batch after the user confirms internship vs full-time. It does not permit applications outside the selected job type, credential handling, phone/SMS/OTP code handling, identity verification, resume uploads, account changes, or promises beyond the user's profile.
 
 Pause and ask the user before:
 
@@ -54,38 +55,59 @@ Load only the reference needed for the current step:
 
 ## Workflow
 
-1. Build the search context.
+1. Confirm the target job type.
+   - Before searching, ask whether the user wants internship or full-time roles if not already specified.
+   - Do not mix internship and full-time results in the same 50-job batch.
+
+2. Build the search context.
    - Summarize the user's profile in 3-5 factual bullets.
    - List target filters and hard deal-breakers.
    - Ask one concise question if a required filter is missing and guessing would cause bad applications.
 
-2. Open or continue Boss web.
+3. Open or continue Boss web.
    - Use an available browser automation capability when appropriate.
    - Stop for user login, CAPTCHA, phone verification, QR code login, SMS/OTP code entry, or account security.
    - If the user sends a login code to Codex, do not use it; ask the user to type it directly into the browser.
    - If browser automation is unavailable or blocked, ask the user to paste the job text.
 
-3. Inspect jobs one at a time.
+4. Screen one 50-job batch.
+   - Collect up to 50 visible jobs for the confirmed job type.
+   - Deduplicate repeated jobs and companies when the same posting appears multiple times.
+   - Capture enough information to score each job before applying.
+
+5. Score, sort, and decide.
+   - Use `references/job-fit-rubric.md`.
+   - Sort jobs by score from high to low.
+   - Mark jobs as `apply`, `maybe`, or `skip`.
+   - Do not apply to hard-deal-breaker jobs even if the score is high.
+
+6. Apply in descending score order when delegated.
+   - If the user has delegated batch application, apply only to eligible `apply` jobs in score order.
+   - Default to at most 15 applications per 50-job batch unless the user provides a different cap.
+   - Report every application and message sent.
+
+7. Inspect individual jobs as needed.
    - Capture title, company, city, salary, seniority, education, required skills, description, benefits, HR status, and visible warning signs.
    - Do not queue multiple outward actions. Keep one job as the active candidate.
 
-4. Score fit and recommend an action.
+8. Score fit and recommend an action.
    - Use the job-fit rubric.
    - Mark uncertainty instead of filling gaps from imagination.
    - Recommend `apply`, `maybe`, or `skip`.
 
-5. Draft the HR message.
+9. Draft the HR message.
    - Use the message policy.
    - Make the message short, truthful, and specific to the job.
    - Never invent credentials, project outcomes, degree status, salary history, work authorization, availability, or competing offers.
 
-6. Decide whether approval is already delegated.
+10. Decide whether approval is already delegated.
    - Show the exact job/company, intended action, and exact message.
    - If the user just gave a specific delegated command, proceed for that one job/action.
+   - If the user delegated a 50-job batch, proceed only for eligible `apply` jobs sorted by score.
    - If no delegated authorization is active, ask the user to approve that one action.
    - Treat broad replies like "continue" as approval only when there is exactly one visible action and the exact message/action has just been shown.
 
-7. Execute only the approved action.
+11. Execute only the approved action.
    - After approval or delegated authorization, click or send only the approved item.
    - Report what was done and note any uncertainty or site response.
 
@@ -120,6 +142,7 @@ Use this compact format for each inspected job:
 
 ```text
 Job: <title> at <company>
+Target type: internship | full-time
 Decision: apply | maybe | skip
 Fit score: <0-100>
 Why it matches:
@@ -129,6 +152,20 @@ Concerns:
 - <concern or "none obvious">
 Suggested HR message: <message>
 Needs confirmation: yes unless the user delegates this exact job/action
+```
+
+## Batch Review Output
+
+After screening 50 jobs, show a compact ranking:
+
+```text
+Batch: <internship | full-time>, <role/city/search filters>
+Jobs screened: <n up to 50>
+Eligible to apply: <count>
+Default apply cap: <15 unless user set another cap>
+
+Rank | Score | Decision | Company | Role | Key reason | Risk
+1 | 88 | apply | <company> | <role> | <reason> | <risk or none obvious>
 ```
 
 ## Tracking
