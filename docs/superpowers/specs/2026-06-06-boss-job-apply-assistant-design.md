@@ -1,0 +1,124 @@
+# Boss Job Apply Assistant Design
+
+## Goal
+
+Create a Codex skill in this repository that helps the user use Boss web more efficiently for job search, resume-based job matching, application preparation, and HR conversation drafting.
+
+The skill must use a semi-automated browser workflow: Codex may open Boss web, search and inspect jobs, score fit, and draft messages, but it must not submit applications, click "send", start chats, or continue HR conversations without explicit user confirmation for each outward action.
+
+## Scope
+
+The skill supports:
+
+- Reading a user-provided resume/profile file and job preferences.
+- Opening Boss web in a browser-capable Codex environment when available.
+- Searching jobs by role, city, salary, experience level, company filters, and user preferences.
+- Evaluating each job against the user's resume and preferences.
+- Producing a fit score, risks, missing requirements, and recommended action.
+- Drafting concise, truthful, personalized HR opening messages.
+- Drafting follow-up replies based on HR messages.
+- Pausing for user approval before any application, chat initiation, or message send.
+
+The skill does not support:
+
+- Fully automatic mass applications.
+- Sending messages without user review.
+- Inventing or exaggerating user experience, education, skills, salary history, identity, availability, or work authorization.
+- Bypassing Boss login, anti-bot controls, rate limits, CAPTCHA, or platform restrictions.
+- Storing Boss credentials or sensitive resume data inside the skill package.
+
+## Architecture
+
+Create a skill folder named `boss-job-apply-assistant` in the repository root.
+
+The skill contains:
+
+- `SKILL.md`: Trigger description, workflow, browser operating rules, human-confirmation gates, and output format.
+- `references/job-fit-rubric.md`: Scoring rubric for resume-to-job matching.
+- `references/message-policy.md`: Rules for HR communication drafts.
+- `references/boss-web-workflow.md`: Browser workflow, state handling, and fallback behavior.
+- `assets/profile-template.md`: A privacy-safe template the user can copy into a separate local profile file.
+- `agents/openai.yaml`: Human-facing metadata for Codex skill lists.
+
+No scripts are required for the first version. Browser work is too platform-dependent and should remain instruction-driven unless repeated usage reveals stable helper tasks.
+
+## Workflow
+
+1. Collect inputs:
+   - Ask for or locate the resume/profile file.
+   - Ask for target roles, cities, salary range, industries, company size, work mode, and deal-breakers if missing.
+   - Ask whether the user wants job discovery, message drafting, or both.
+
+2. Prepare browser session:
+   - Open Boss web only through an approved browser automation capability.
+   - Let the user handle login, CAPTCHA, verification, or any sensitive authentication step.
+   - Never request or store Boss credentials.
+
+3. Search and inspect jobs:
+   - Use the user's target roles and filters.
+   - Inspect one job at a time.
+   - Capture title, company, city, salary, experience, education, job description, required skills, benefits, and HR status when visible.
+
+4. Score fit:
+   - Apply the rubric from `references/job-fit-rubric.md`.
+   - Produce a short decision: apply, maybe, skip.
+   - Explain the top match reasons and top concerns.
+
+5. Draft user-approved actions:
+   - For good matches, draft a tailored HR opening message.
+   - For HR replies, draft a truthful response in the user's voice.
+   - Before any outward action, show the exact target job/company and exact message text, then ask for explicit approval.
+
+6. Execute confirmed actions:
+   - Only after the user approves, Codex may click apply/chat/send for that specific job and message.
+   - After executing, record a compact local summary in the conversation or a user-specified tracking file if requested.
+
+## Human Confirmation Gates
+
+The skill must pause and ask for approval before:
+
+- Clicking "立即沟通", "投递", "发送", or equivalent outward actions.
+- Sending any HR message or follow-up.
+- Uploading or changing a resume.
+- Applying to a job that has material mismatch, such as salary below minimum, wrong city, wrong seniority, or missing must-have requirements.
+- Taking any action on pages that look like payment, identity verification, account security, or consent screens.
+
+Approval must be specific. "Continue" is not enough for multiple jobs. The user must approve the exact job and exact message/action.
+
+## Job Fit Output
+
+For each inspected job, the skill should return:
+
+```text
+Job: <title> at <company>
+Decision: apply | maybe | skip
+Fit score: <0-100>
+Why it matches: <2-4 bullets>
+Concerns: <0-3 bullets>
+Suggested message: <short HR message>
+Needs confirmation: yes, before sending
+```
+
+## Error Handling
+
+- If Boss blocks automation, ask the user to take over manually and continue from visible page context when possible.
+- If login or CAPTCHA appears, stop and ask the user to complete it.
+- If job details are ambiguous, mark uncertainty rather than guessing.
+- If the resume lacks required information, ask the user before filling gaps.
+- If browser automation is unavailable, fall back to manual copy-paste workflow: the user provides job text, Codex scores and drafts messages.
+
+## Testing Strategy
+
+Validate the skill without sending real applications:
+
+- Run the skill validator for frontmatter and naming.
+- Forward-test against pasted sample job descriptions.
+- Simulate browser workflow using a mock page or manual copy-paste content.
+- Check that every outward action includes a confirmation gate.
+- Check that message drafts do not invent facts or overclaim experience.
+
+## Open Decisions
+
+The first version will not include a deterministic browser script. Add one later only if the repeated browser steps become stable and safe enough to automate.
+
+The first version will not create a real resume file. It will include only a privacy-safe template and instruct the user to store real resume/profile data outside the skill package.
