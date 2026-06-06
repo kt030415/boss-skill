@@ -1,6 +1,6 @@
 ---
 name: boss-job-apply-assistant
-description: Semi-automated Boss web job application assistant for resume-based job search, same-session real-browser operation after login, 50-job batch screening, job fit scoring, application preparation, direct user-authorized applications, and HR conversation drafting. Use when Codex needs to ask whether the user wants internship or full-time roles, open or guide Boss web workflows, continue after login in the visible real browser through desktop/browser control, inspect and rank batches of job postings, compare jobs to a user resume/profile, draft truthful personalized HR messages, track application decisions, or help the user apply and chat on Boss with either per-action approval or a bounded delegated authorization from the user.
+description: Semi-automated Boss web job application assistant for resume-based job search, same-session real-browser operation after login, Computer Use desktop control, 50-job batch screening, job fit scoring, application preparation, direct user-authorized applications, and HR conversation drafting. Use when Codex needs to ask whether the user wants internship or full-time roles, open or guide Boss web workflows, continue after login in the visible real browser through $computer-use:computer-use or another desktop/browser control interface, inspect and rank batches of job postings, compare jobs to a user resume/profile, draft truthful personalized HR messages, track application decisions, or help the user apply and chat on Boss with either per-action approval or a bounded delegated authorization from the user.
 ---
 
 # Boss Job Apply Assistant
@@ -12,6 +12,10 @@ Use this skill to help the user search Boss web, compare jobs to their resume, d
 Never upload or change resumes, edit account data, bypass verification, request or enter phone/SMS/OTP codes, handle payment/identity screens, or invent user facts. For login, open a visible real browser page for the user to control, then let the user handle phone verification, CAPTCHA, identity checks, payment prompts, consent screens, and account-security steps directly in that browser.
 
 After the user completes login, keep all later Boss work in that same visible real browser session. Use an available desktop-control or browser-control interface to read pages, scroll, inspect jobs, score candidates, click approved apply/chat controls, send approved or delegated messages, and continue routine HR replies. Do not switch to a separate headless, in-memory, logged-out, or scraped public session after login.
+
+When the `$computer-use:computer-use` plugin skill is available, treat it as the preferred Windows real-browser control path after login. Invoke and follow that skill before declaring desktop control unavailable. Use its supported app/window discovery, screenshot, accessibility text, scroll, click, and text-entry workflow against the existing visible Boss browser window. Do not use PowerShell SendKeys, Windows Run, terminal UI automation, or reconstructed window handles as a substitute for Computer Use.
+
+Computer Use safety rules still apply. Skill-level delegated authorization decides which Boss jobs/messages are eligible, but any action-time confirmation required by `$computer-use:computer-use` must still be requested before clicking apply/chat/send, uploading files, transmitting sensitive data, solving CAPTCHA, or handling browser permission prompts.
 
 If same-session desktop/browser control is unavailable after login, state the limitation clearly and fall back to user-pasted job text, screenshots, or manual handoff instructions. Do not claim to have inspected, applied, or sent messages in the logged-in account unless the action was actually completed in the visible real browser session.
 
@@ -56,6 +60,7 @@ Load only the reference needed for the current step:
 - Read `references/job-fit-rubric.md` when scoring a job or deciding apply/maybe/skip.
 - Read `references/message-policy.md` before drafting HR openings or replies.
 - Read `references/boss-web-workflow.md` when opening Boss web, navigating search results, or executing a confirmed action.
+- Invoke `$computer-use:computer-use` when Windows desktop control of the visible Boss browser is available or requested.
 
 ## Workflow
 
@@ -70,13 +75,16 @@ Load only the reference needed for the current step:
 
 3. Open or continue Boss web.
    - Use an available browser automation capability when appropriate.
+   - On Windows, prefer `$computer-use:computer-use` for the post-login real-browser session when the plugin is available.
+   - Before saying desktop control is unavailable, follow the Computer Use bootstrap/list-apps/window-selection workflow and try to target the existing visible Boss browser window.
    - Prefer a visible, user-controllable browser window for login instead of a headless or in-memory browser session.
    - Open the real Boss login page and hand control to the user for login, CAPTCHA, phone verification, QR code login, SMS/OTP code entry, or account security.
    - If the user sends a login code to Codex, do not use it; ask the user to type it directly into the browser.
    - Resume in the same visible browser session after the user says login is complete.
-   - After login, perform search, scrolling, job inspection, ranking, approved apply clicks, approved message sends, and delegated HR replies in that same real browser through the available desktop/browser control interface.
+   - After login, perform search, scrolling, job inspection, ranking, approved apply clicks, approved message sends, and delegated HR replies in that same real browser through Computer Use or the available desktop/browser control interface.
+   - When using Computer Use, follow its confirmation policy even if the Boss skill has delegated authorization.
    - Do not move post-login work into a separate headless, in-memory, public, or logged-out browser session.
-   - If same-session desktop/browser control is unavailable or blocked, say so and ask the user to paste job text or provide screenshots instead of pretending to operate the account.
+   - If Computer Use or same-session desktop/browser control is unavailable or blocked, say so and ask the user to paste job text or provide screenshots instead of pretending to operate the account.
 
 4. Screen one 50-job batch.
    - Collect up to 50 visible jobs for the confirmed job type.
@@ -92,7 +100,8 @@ Load only the reference needed for the current step:
 6. Apply in descending score order when delegated.
    - If the user has delegated batch application, apply only to eligible `apply` jobs in score order.
    - Default to at most 15 applications per 50-job batch unless the user provides a different cap.
-   - Execute each application and message in the same visible real browser session used after login.
+   - Execute each application and message in the same visible real browser session used after login, preferably through Computer Use on Windows.
+   - If Computer Use requires action-time confirmation for a click/send, ask immediately before that UI action.
    - Report every application and message sent.
 
 7. Inspect individual jobs as needed.

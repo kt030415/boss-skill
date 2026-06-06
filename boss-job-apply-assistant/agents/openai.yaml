@@ -1,4 +1,4 @@
 interface:
   display_name: "Boss Job Apply Assistant"
   short_description: "Boss search with safe HR drafts"
-  default_prompt: "Use $boss-job-apply-assistant to ask internship vs full-time, open a visible Boss login page, continue in that same real browser after login, screen 50 jobs, rank them, and apply in score order when delegated."
+  default_prompt: "Use $boss-job-apply-assistant with $computer-use:computer-use when available to ask internship vs full-time, open a visible Boss login page, continue in that same real browser after login, screen 50 jobs, rank them, and apply in score order when delegated."
