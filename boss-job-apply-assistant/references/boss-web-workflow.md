@@ -4,7 +4,8 @@ Use this workflow when the user wants Codex to open or guide Boss web. Respect p
 
 ## Browser Setup
 
-- Open Boss web only through an available browser automation capability.
+- Open Boss web through an available browser automation capability that can show a visible, user-controllable browser for login.
+- Prefer a persistent, visible browser session for login. Avoid headless or in-memory browser sessions for login because they may not share the user's authenticated state.
 - Ask the user to complete login, QR login, phone verification, CAPTCHA, identity checks, account security, payment, or consent screens.
 - Do not request, store, or paste credentials, phone numbers used for login, SMS codes, OTP codes, QR login confirmations, or backup codes.
 - If the user sends a login code to Codex, do not use it. Ask the user to enter it directly in the browser and say when login is complete.
@@ -14,10 +15,11 @@ Use this workflow when the user wants Codex to open or guide Boss web. Respect p
 
 When Boss asks for login:
 
-1. Navigate to the login page if needed.
+1. Open a visible real Boss login page in the browser session that will be used for later screening.
 2. Stop before entering account identifiers or verification codes.
-3. Tell the user to type the phone number, SMS code, QR confirmation, or CAPTCHA directly in the browser.
-4. Resume only after the user says login is complete or the page visibly reaches the job/search experience.
+3. Tell the user to type the phone number, SMS code, QR confirmation, or CAPTCHA directly in the visible browser.
+4. Resume in that same browser session only after the user says login is complete or the page visibly reaches the job/search experience.
+5. If the current automation cannot access a visible real browser, say so and fall back to user-pasted job text instead of using a separate logged-out session.
 
 ## Search
 

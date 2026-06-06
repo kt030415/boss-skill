@@ -9,7 +9,7 @@ description: Semi-automated Boss web job application assistant for resume-based 
 
 Use this skill to help the user search Boss web, compare jobs to their resume, draft HR messages, prepare applications, and execute user-authorized applications. Keep the workflow semi-automated by default: inspect and draft freely, then either pause for approval or proceed under a bounded delegated authorization.
 
-Never upload or change resumes, edit account data, bypass verification, request or enter phone/SMS/OTP codes, handle payment/identity screens, or invent user facts. Let the user handle login, phone verification, CAPTCHA, identity checks, payment prompts, consent screens, and account-security steps directly in the browser.
+Never upload or change resumes, edit account data, bypass verification, request or enter phone/SMS/OTP codes, handle payment/identity screens, or invent user facts. For login, open a visible real browser page for the user to control, then let the user handle phone verification, CAPTCHA, identity checks, payment prompts, consent screens, and account-security steps directly in that browser.
 
 ## Inputs
 
@@ -66,8 +66,10 @@ Load only the reference needed for the current step:
 
 3. Open or continue Boss web.
    - Use an available browser automation capability when appropriate.
-   - Stop for user login, CAPTCHA, phone verification, QR code login, SMS/OTP code entry, or account security.
+   - Prefer a visible, user-controllable browser window for login instead of a headless or in-memory browser session.
+   - Open the real Boss login page and hand control to the user for login, CAPTCHA, phone verification, QR code login, SMS/OTP code entry, or account security.
    - If the user sends a login code to Codex, do not use it; ask the user to type it directly into the browser.
+   - Resume in the same visible browser session after the user says login is complete.
    - If browser automation is unavailable or blocked, ask the user to paste the job text.
 
 4. Screen one 50-job batch.

@@ -12,7 +12,7 @@ The skill supports:
 
 - Reading a user-provided resume/profile file and job preferences.
 - Asking whether the user wants internship or full-time roles before searching.
-- Opening Boss web in a browser-capable Codex environment when available.
+- Opening Boss web in a browser-capable Codex environment when available, using a visible real browser page for user login.
 - Searching jobs by role, city, salary, experience level, company filters, and user preferences.
 - Screening up to 50 jobs per batch for the confirmed job type.
 - Evaluating each job against the user's resume and preferences.
@@ -56,6 +56,7 @@ No scripts are required for the first version. Browser work is too platform-depe
 
 2. Prepare browser session:
    - Open Boss web only through an approved browser automation capability.
+   - Prefer a visible real browser page for login so the user can authenticate directly in the same session used for screening.
    - Let the user handle login, CAPTCHA, verification, or any sensitive authentication step.
    - Never ask for or enter phone/SMS/OTP codes; the user must type them directly in the browser.
    - Never request or store Boss credentials.
