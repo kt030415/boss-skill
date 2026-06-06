@@ -6,8 +6,18 @@ Use this workflow when the user wants Codex to open or guide Boss web. Respect p
 
 - Open Boss web only through an available browser automation capability.
 - Ask the user to complete login, QR login, phone verification, CAPTCHA, identity checks, account security, payment, or consent screens.
-- Do not request, store, or paste credentials.
+- Do not request, store, or paste credentials, phone numbers used for login, SMS codes, OTP codes, QR login confirmations, or backup codes.
+- If the user sends a login code to Codex, do not use it. Ask the user to enter it directly in the browser and say when login is complete.
 - Do not attempt to bypass anti-bot controls, rate limits, page restrictions, or platform safety prompts.
+
+## Login Handoff
+
+When Boss asks for login:
+
+1. Navigate to the login page if needed.
+2. Stop before entering account identifiers or verification codes.
+3. Tell the user to type the phone number, SMS code, QR confirmation, or CAPTCHA directly in the browser.
+4. Resume only after the user says login is complete or the page visibly reaches the job/search experience.
 
 ## Search
 
@@ -45,7 +55,7 @@ When delegated authorization is active:
 4. Continue routine HR replies for the same job if the user delegated ongoing conversation.
 5. Stop when a boundary from `message-policy.md` is reached.
 
-Delegation never covers login, CAPTCHA, phone verification, identity checks, account security, payment, resume upload/change, or suspicious off-platform requests.
+Delegation never covers login, CAPTCHA, phone verification, SMS/OTP codes, identity checks, account security, payment, resume upload/change, or suspicious off-platform requests.
 
 ## Fallbacks
 

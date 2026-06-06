@@ -9,7 +9,7 @@ description: Semi-automated Boss web job application assistant for resume-based 
 
 Use this skill to help the user search Boss web, compare jobs to their resume, draft HR messages, prepare applications, and execute user-authorized applications. Keep the workflow semi-automated by default: inspect and draft freely, then either pause for approval or proceed under a bounded delegated authorization.
 
-Never upload or change resumes, edit account data, bypass verification, handle payment/identity screens, or invent user facts. Let the user handle login, CAPTCHA, identity checks, payment prompts, consent screens, and account-security steps.
+Never upload or change resumes, edit account data, bypass verification, request or enter phone/SMS/OTP codes, handle payment/identity screens, or invent user facts. Let the user handle login, phone verification, CAPTCHA, identity checks, payment prompts, consent screens, and account-security steps directly in the browser.
 
 ## Inputs
 
@@ -33,7 +33,7 @@ Under delegated authorization, Codex may:
 - Ask basic job questions about responsibilities, team, work location, internship period, interview process, and next steps.
 - Answer routine availability and background questions only when the answer is already in the user's profile or current conversation.
 
-Delegated authorization is bounded to the specific job/company or explicitly listed candidates. It does not permit bulk applications to unspecified jobs, credential handling, identity verification, resume uploads, account changes, or promises beyond the user's profile.
+Delegated authorization is bounded to the specific job/company or explicitly listed candidates. It does not permit bulk applications to unspecified jobs, credential handling, phone/SMS/OTP code handling, identity verification, resume uploads, account changes, or promises beyond the user's profile.
 
 Pause and ask the user before:
 
@@ -42,6 +42,7 @@ Pause and ask the user before:
 - Answering questions where the resume/profile does not contain the fact.
 - Applying to a job with a hard deal-breaker or material mismatch.
 - Continuing if the company, role, or message target is ambiguous.
+- Any login, SMS code, QR code, CAPTCHA, identity verification, payment, or account-security step.
 
 ## References
 
@@ -60,7 +61,8 @@ Load only the reference needed for the current step:
 
 2. Open or continue Boss web.
    - Use an available browser automation capability when appropriate.
-   - Stop for user login, CAPTCHA, phone verification, QR code login, or account security.
+   - Stop for user login, CAPTCHA, phone verification, QR code login, SMS/OTP code entry, or account security.
+   - If the user sends a login code to Codex, do not use it; ask the user to type it directly into the browser.
    - If browser automation is unavailable or blocked, ask the user to paste the job text.
 
 3. Inspect jobs one at a time.

@@ -25,6 +25,7 @@ The skill does not support:
 - Sending messages without either user review or bounded delegation.
 - Inventing or exaggerating user experience, education, skills, salary history, identity, availability, or work authorization.
 - Bypassing Boss login, anti-bot controls, rate limits, CAPTCHA, or platform restrictions.
+- Requesting, receiving, storing, or entering phone/SMS/OTP verification codes for login.
 - Storing Boss credentials or sensitive resume data inside the skill package.
 
 ## Architecture
@@ -52,6 +53,7 @@ No scripts are required for the first version. Browser work is too platform-depe
 2. Prepare browser session:
    - Open Boss web only through an approved browser automation capability.
    - Let the user handle login, CAPTCHA, verification, or any sensitive authentication step.
+   - Never ask for or enter phone/SMS/OTP codes; the user must type them directly in the browser.
    - Never request or store Boss credentials.
 
 3. Search and inspect jobs:
@@ -87,6 +89,8 @@ Approval or delegation must be specific. "Continue" is not enough for multiple j
 
 Under delegated authorization, Codex may continue routine HR conversation for the same job, but must pause for salary negotiation, offer decisions, contract terms, identity/account steps, private information beyond the resume/profile, suspicious off-platform requests, or facts not available in the resume/profile.
 
+Delegated authorization never covers login, SMS/OTP code entry, QR login confirmation, CAPTCHA, payment, identity verification, or account-security steps.
+
 ## Job Fit Output
 
 For each inspected job, the skill should return:
@@ -105,6 +109,7 @@ Needs confirmation: yes, before sending
 
 - If Boss blocks automation, ask the user to take over manually and continue from visible page context when possible.
 - If login or CAPTCHA appears, stop and ask the user to complete it.
+- If the user sends a login verification code to Codex, do not use it; ask the user to enter it directly in the browser.
 - If job details are ambiguous, mark uncertainty rather than guessing.
 - If the resume lacks required information, ask the user before filling gaps.
 - If browser automation is unavailable, fall back to manual copy-paste workflow: the user provides job text, Codex scores and drafts messages.
