@@ -97,6 +97,26 @@ class BossSkillPolicyTests(unittest.TestCase):
             self.assertIn(phrase, skill_text)
             self.assertIn(phrase, workflow_text)
 
+    def test_initial_boss_login_open_uses_only_skill_cdp_helper(self):
+        skill_text = read_text("SKILL.md")
+        workflow_text = read_text("references/boss-web-workflow.md")
+        openai_text = read_text("agents/openai.yaml")
+
+        for text in [skill_text, workflow_text, openai_text]:
+            self.assertIn("initial Boss login page open", text)
+            self.assertIn("use only `scripts/boss_cdp.py launch`", text)
+            self.assertIn(
+                "do not use Computer Use, Playwright, in-app Browser, window discovery, screenshots, or app listing before the login page is open",
+                text,
+            )
+            self.assertIn("After login", text)
+
+        self.assertNotIn(
+            "If Computer Use is unavailable or cannot see an existing Boss browser window",
+            skill_text,
+        )
+        self.assertNotIn("Try visible browser control paths in this order before manual fallback", workflow_text)
+
     def test_delegated_batches_screen_15_jobs_and_continue_until_f8(self):
         skill_text = read_text("SKILL.md")
         workflow_text = read_text("references/boss-web-workflow.md")

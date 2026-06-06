@@ -1,4 +1,5 @@
 __pycache__/
 *.py[cod]
 .playwright-cli/
+.boss-cdp-profile-*/
 boss-applications.csv

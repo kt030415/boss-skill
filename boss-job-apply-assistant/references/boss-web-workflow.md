@@ -4,13 +4,14 @@ Use this workflow when the user wants Codex to open or guide Boss web. Respect p
 
 ## Browser Setup
 
-- Open Boss web through an available browser automation capability that can show a visible, user-controllable browser for login.
+- For the initial Boss login page open, use only `scripts/boss_cdp.py launch` from the skill folder.
+- Do not use Computer Use, Playwright, in-app Browser, window discovery, screenshots, or app listing before the login page is open.
 - Prefer a persistent, visible browser session for login. Avoid headless or in-memory browser sessions for login because they may not share the user's authenticated state.
 - After login, continue all Boss work in the same visible real browser session through `$computer-use:computer-use` on Windows when available, or another available desktop/browser control interface.
-- Treat Boss login setup as a pre-authorized local browser launch: if no controllable logged-in browser is available, launch the visible Chrome/Edge CDP browser without asking for another chat approval, then hand it to the user.
+- Treat Boss login setup as a pre-authorized local browser launch: launch the visible Chrome/Edge CDP browser without asking for another chat approval, then hand it to the user.
 - This pre-authorization covers only opening a local visible browser and Boss page; the user still completes Boss login, CAPTCHA, QR, phone verification, and security checks.
 - Default to full-auto operation after login. Do not ask the user for screenshots or pasted page text when a controllable visible browser session can be used instead.
-- Try visible browser control paths in this order before manual fallback: `$computer-use:computer-use` against an existing Windows browser, the Codex in-app Browser when it can control the visible tab, a headed Playwright/CLI browser session with a stable named session for the task, then an ordinary visible Chrome/Edge profile controlled through a local DevTools/CDP port.
+- After login, try visible browser control paths before manual fallback: `$computer-use:computer-use` against an existing Windows browser, the Codex in-app Browser when it can control the visible tab, a headed Playwright/CLI browser session with a stable named session for the task, then an ordinary visible Chrome/Edge profile controlled through a local DevTools/CDP port.
 - Treat the logged-in browser window or tab as a locked session. Do not replace it with a new browser profile, hidden automation context, headless browser, HTTP fetch, public scrape, logged-out page, or mobile mirror for post-login inspection or actions.
 - If the user verified or logged in inside a browser Codex cannot control, ask the user to repeat only the login/security step in the controlled visible browser session so Codex can continue automatically after login.
 - If no tool can control the same visible authenticated session, stop and report that limitation instead of continuing in another session.
@@ -23,17 +24,19 @@ Use this workflow when the user wants Codex to open or guide Boss web. Respect p
 
 When Boss asks for login:
 
-1. Open a visible real Boss login page in the browser session that will be used for later screening.
-2. Stop before entering account identifiers or verification codes.
-3. Tell the user to type the phone number, SMS code, QR confirmation, or CAPTCHA directly in the visible browser.
-4. Resume in that same browser session only after the user says login is complete or the page visibly reaches the job/search experience.
-5. Record the visible browser window as the post-login Boss session to keep controlling.
-6. If the user completed verification in a non-controlled browser, ask them to complete it once in the controlled visible browser session; do not ask for screenshots as the first fallback.
-7. If the current automation cannot access any visible real browser, say so and ask whether the user wants manual fallback with pasted job text or screenshots instead of using a separate logged-out session.
+1. For the initial Boss login page open, use only `scripts/boss_cdp.py launch` in the browser session that will be used for later screening:
+   - `python scripts/boss_cdp.py launch --port 9333 --url https://www.zhipin.com/web/user/?ka=header-login`
+2. Do not use Computer Use, Playwright, in-app Browser, window discovery, screenshots, or app listing before the login page is open.
+3. Stop before entering account identifiers or verification codes.
+4. Tell the user to type the phone number, SMS code, QR confirmation, or CAPTCHA directly in the visible browser.
+5. Resume in that same browser session only after the user says login is complete or the page visibly reaches the job/search experience.
+6. After login, record the visible browser window as the post-login Boss session to keep controlling.
+7. After login, if the user completed verification in a non-controlled browser, ask them to complete it once in the controlled visible browser session; do not ask for screenshots as the first fallback.
+8. After login, if the current automation cannot access any visible real browser, say so and ask whether the user wants manual fallback with pasted job text or screenshots instead of using a separate logged-out session.
 
 ## Computer Use Control Path
 
-Use this path whenever Windows desktop control is available or the user explicitly asks to allow `$computer-use:computer-use`:
+Use this path after login whenever Windows desktop control is available or the user explicitly asks to allow `$computer-use:computer-use`:
 
 1. Invoke and follow `$computer-use:computer-use` before declaring desktop control unavailable.
 2. Use its supported setup flow, then list apps/windows and select the existing visible browser window that contains Boss.
@@ -47,10 +50,10 @@ Use this path whenever Windows desktop control is available or the user explicit
 
 ## Headed Playwright Control Path
 
-Use this path when Computer Use and the Codex in-app Browser cannot control the needed visible session, but CLI/browser automation is available:
+Use this path after login when Computer Use and the Codex in-app Browser cannot control the needed visible session, but CLI/browser automation is available:
 
-1. Start a headed Playwright/CLI browser with a stable session name for the task.
-2. Open Boss in that visible browser and hand login, CAPTCHA, QR, phone verification, and security checks to the user.
+1. Start a headed Playwright/CLI browser with a stable session name only after the initial Boss login page is already open or after login control needs recovery.
+2. If login/security is still required in that browser after login recovery, hand CAPTCHA, QR, phone verification, and security checks to the user.
 3. After the user completes verification in that Playwright browser, keep using the same named session for search, scrolling, snapshots, job inspection, ranking, approved apply/chat clicks, and delegated messages.
 4. Do not ask the user to screenshot the page while the named Playwright session remains controllable.
 5. If the user has already verified in another browser, explain that Codex can only automate the controlled session and ask them to repeat the login/security handoff in the headed Playwright browser.
@@ -59,26 +62,28 @@ Use this path when Computer Use and the Codex in-app Browser cannot control the 
 
 ## Ordinary Chrome/Edge CDP Path
 
-Use this path when Playwright-style controlled browsers are unstable but a normal local browser can be launched with a visible profile:
+Use this path for the first login launch and for post-login recovery when Playwright-style controlled browsers are unstable but a normal local browser can be launched with a visible profile:
 
-1. Launch a visible Chrome or Edge window with a dedicated local profile and a local DevTools/CDP port. For Boss login setup, this is a pre-authorized local browser launch: launch the visible Chrome/Edge CDP browser without asking for another chat approval.
-2. Open Boss in that visible browser and hand login, CAPTCHA, QR, phone verification, and security checks to the user. The user still completes Boss login, CAPTCHA, QR, phone verification, and security checks.
-3. Prefer the bundled helper from the skill folder:
+1. For the initial Boss login page open, use only `scripts/boss_cdp.py launch`; do not use Computer Use, Playwright, in-app Browser, window discovery, screenshots, or app listing before the login page is open.
+2. Launch a visible Chrome or Edge window with a dedicated local profile and a local DevTools/CDP port. For Boss login setup, this is a pre-authorized local browser launch: launch the visible Chrome/Edge CDP browser without asking for another chat approval.
+3. Open Boss in that visible browser and hand login, CAPTCHA, QR, phone verification, and security checks to the user. The user still completes Boss login, CAPTCHA, QR, phone verification, and security checks.
+4. Prefer the bundled helper from the skill folder:
    - `python scripts/boss_cdp.py launch --port 9333`
+   - `python scripts/boss_cdp.py launch --port 9333 --url https://www.zhipin.com/web/user/?ka=header-login`
    - `python scripts/boss_cdp.py status --port 9333 --query 数据分析实习`
    - `python scripts/boss_cdp.py search 数据分析实习 --port 9333`
    - `python scripts/boss_cdp.py jobs --port 9333 --limit 15`
-4. Use CDP only to read visible page text, click visible search controls, type search text, scroll, and inspect resulting page state in the same browser.
-5. Do not use CDP to call backend APIs, mutate hidden app state, bypass security checks, or operate a different session.
-6. Prefer visible UI search first. If the visible UI accepts the query text but does not refresh the results route, navigate the same visible CDP page to the equivalent `/web/geek/jobs?query=...` URL and report the `searchFallback` marker. Keep separate `direct` command usage for explicit diagnostics because Boss may redirect unauthenticated or risk-scored sessions.
-7. Classify the page before declaring failure:
+5. Use CDP only to read visible page text, click visible search controls, type search text, scroll, and inspect resulting page state in the same browser.
+6. Do not use CDP to call backend APIs, mutate hidden app state, bypass security checks, or operate a different session.
+7. Prefer visible UI search first. If the visible UI accepts the query text but does not refresh the results route, navigate the same visible CDP page to the equivalent `/web/geek/jobs?query=...` URL and report the `searchFallback` marker. Keep separate `direct` command usage for explicit diagnostics because Boss may redirect unauthenticated or risk-scored sessions.
+8. Classify the page before declaring failure:
    - `results`: continue collecting jobs in the same visible session.
    - `homepage` or `homepage_redirect`: the control session is still alive; submit the query through the visible search box.
    - `login_required` or `security_check`: pause and ask the user to complete login/security in that visible browser.
    - `lost_control`: reselect an existing Boss tab or relaunch the ordinary Chrome/Edge CDP session.
-8. If CDP navigation to a result page closes the page or port, retry through visible UI once; if it repeats, stop and report the exact limitation.
-9. A known good recovery for the search-results blocker is: launch visible Chrome/Edge with CDP, confirm `status` sees the Boss page, run `search` through the visible search box, then continue from the returned `/web/geek/jobs?...` page. In testing, Boss sometimes kept the search box text while leaving the recommendation list unchanged; the helper recovered by navigating the same visible CDP page to the equivalent query URL, kept the CDP port alive, and returned visible search results with `searchFallback`.
-10. For delegated batches after login, prefer the fast-path commands before writing ad hoc CDP snippets:
+9. If CDP navigation to a result page closes the page or port, retry through visible UI once; if it repeats, stop and report the exact limitation.
+10. A known good recovery for the search-results blocker is: launch visible Chrome/Edge with CDP, confirm `status` sees the Boss page, run `search` through the visible search box, then continue from the returned `/web/geek/jobs?...` page. In testing, Boss sometimes kept the search box text while leaving the recommendation list unchanged; the helper recovered by navigating the same visible CDP page to the equivalent query URL, kept the CDP port alive, and returned visible search results with `searchFallback`.
+11. For delegated batches after login, prefer the fast-path commands before writing ad hoc CDP snippets:
     - `contacts --limit 30` to pre-filter already-contacted companies.
     - `inspect-job --company <company> --role <role>` to read finalist details and hard requirements.
     - `apply-message --company <company> --role <role> --message <text>` to click `立即沟通`, handle `继续沟通`, verify the active chat, and send the delegated message once.
