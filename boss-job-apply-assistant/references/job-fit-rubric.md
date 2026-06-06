@@ -31,7 +31,7 @@ Subtract after scoring:
 - `maybe`: score 65-77, or strong upside with a manageable gap.
 - `skip`: score below 65, hard deal-breaker, suspicious posting, or user preference conflict.
 
-For delegated batch application, apply only to `apply` jobs sorted from highest to lowest score. Default to at most 15 applications per 50-job batch unless the user sets another cap.
+For delegated batch application, score one 15-job batch at a time, then apply only to `apply` jobs sorted from highest to lowest score. Continue directly to the next batch without another confirmation when the message-page reply check is complete and the F8 stop flag is clear.
 
 ## Hard Deal-Breakers
 
@@ -46,4 +46,4 @@ Treat these as skip unless the user explicitly overrides:
 
 ## Output Notes
 
-Explain the decision with evidence from both the job and resume. Prefer short, concrete statements over generic encouragement. For 50-job batches, keep per-job notes compact and sort by score.
+Explain the decision with evidence from both the job and resume. Prefer short, concrete statements over generic encouragement. For 15-job batches, keep per-job notes compact and sort by score.

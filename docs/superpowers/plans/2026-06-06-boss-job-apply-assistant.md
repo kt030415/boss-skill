@@ -4,9 +4,9 @@
 
 **Goal:** Build a repository-local Codex skill that supports semi-automated Boss web job discovery, resume-based fit scoring, and HR message drafting with explicit confirmation gates before every outward action.
 
-**Architecture:** Create a single skill folder, `boss-job-apply-assistant`, with a concise `SKILL.md` and three focused reference files. Keep browser behavior instruction-driven for v1, with no deterministic browser script, because Boss page state, login, verification, and anti-bot behavior are unstable.
+**Architecture:** Create a single skill folder, `boss-job-apply-assistant`, with a concise `SKILL.md`, three focused reference files, and a bounded visible-browser CDP helper for ordinary Chrome/Edge recovery. Keep Boss login, security checks, applications, and messages gated by visible same-session browser control and user approval/delegation.
 
-**Tech Stack:** Markdown skill files, Codex skill metadata, skill-creator validation scripts, git.
+**Tech Stack:** Markdown skill files, Codex skill metadata, Python CDP helper, unittest, skill-creator validation scripts, git.
 
 ---
 
@@ -17,7 +17,10 @@
 - Create: `boss-job-apply-assistant/references/message-policy.md`
 - Create: `boss-job-apply-assistant/references/boss-web-workflow.md`
 - Create: `boss-job-apply-assistant/assets/profile-template.md`
+- Create: `boss-job-apply-assistant/scripts/boss_cdp.py`
 - Create: `boss-job-apply-assistant/agents/openai.yaml`
+- Create: `tests/test_boss_cdp.py`
+- Create: `.gitignore`
 - Create: `docs/superpowers/plans/2026-06-06-boss-job-apply-assistant.md`
 
 ### Task 1: Initialize Skill Skeleton
@@ -87,8 +90,25 @@ Expected: The template contains sections for resume summary, target roles, city,
 ### Task 5: Validate and Commit
 
 **Files:**
+- Create: `boss-job-apply-assistant/scripts/boss_cdp.py`
+- Create: `tests/test_boss_cdp.py`
+- Create: `.gitignore`
+
+- [ ] **Step 1: Add a bounded Chrome/Edge CDP helper**
+
+Expected: The helper launches or connects to a visible ordinary browser, classifies Boss page states, submits visible UI search, recovers in the same visible session when Boss leaves the recommendation list unchanged after query entry, returns structured JSON, and never bypasses login/security checks or calls Boss backend APIs.
+
+- [ ] **Step 2: Add CDP helper regression tests**
+
+Expected: Tests cover homepage redirects vs lost control, login and security handoff, result pages with URL-encoded queries, zero-timeout state sampling, CDP connection diagnostics, selected tab preference, visible-search fallback after UI no-op, and CLI success/error JSON output.
+
+### Task 6: Validate and Commit
+
+**Files:**
 - Validate: `boss-job-apply-assistant/SKILL.md`
 - Validate: `boss-job-apply-assistant/agents/openai.yaml`
+- Validate: `boss-job-apply-assistant/scripts/boss_cdp.py`
+- Validate: `tests/test_boss_cdp.py`
 
 - [ ] **Step 1: Run skill validator**
 
@@ -100,7 +120,18 @@ python C:\Users\20307\.codex\skills\.system\skill-creator\scripts\quick_validate
 
 Expected: Validator reports success.
 
-- [ ] **Step 2: Scan for placeholders**
+- [ ] **Step 2: Run helper tests**
+
+Run:
+
+```powershell
+python -m py_compile boss-job-apply-assistant\scripts\boss_cdp.py tests\test_boss_cdp.py
+python -m unittest discover -s tests -v
+```
+
+Expected: Scripts compile and all tests pass.
+
+- [ ] **Step 3: Scan for placeholders**
 
 Run:
 
@@ -110,21 +141,21 @@ rg -n "TODO|TBD|FIXME|\?\?" boss-job-apply-assistant
 
 Expected: No results.
 
-- [ ] **Step 3: Commit implementation**
+- [ ] **Step 4: Commit implementation**
 
 Run:
 
 ```powershell
-git add -- boss-job-apply-assistant docs/superpowers/plans/2026-06-06-boss-job-apply-assistant.md
+git add -- .gitignore boss-job-apply-assistant tests docs/superpowers/plans/2026-06-06-boss-job-apply-assistant.md docs/superpowers/specs/2026-06-06-boss-job-apply-assistant-design.md
 git commit -m "Add Boss job application skill"
 ```
 
-Expected: Creates a commit containing the skill and implementation plan.
+Expected: Creates a commit containing the skill, bounded CDP helper, tests, design spec, and implementation plan.
 
 ## Self-Review
 
-Spec coverage: The plan creates the skill folder, core instructions, confirmation gates, fit rubric, message policy, browser workflow, profile template, validation, and commit. This covers all requirements in the design spec.
+Spec coverage: The plan creates the skill folder, core instructions, confirmation gates, fit rubric, message policy, browser workflow, profile template, bounded CDP helper, regression tests, validation, and commit. This covers all requirements in the design spec.
 
 Placeholder scan: The plan uses no unresolved placeholders in file content. The validation task includes an explicit placeholder scan command.
 
-Type consistency: No code types or function signatures are introduced. File paths match the design spec and task list.
+Type consistency: Python helper and unittest paths match the design spec and task list.

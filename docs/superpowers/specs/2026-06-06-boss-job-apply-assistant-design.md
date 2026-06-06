@@ -45,9 +45,10 @@ The skill contains:
 - `references/message-policy.md`: Rules for HR communication drafts.
 - `references/boss-web-workflow.md`: Browser workflow, Computer Use control path, state handling, and fallback behavior.
 - `assets/profile-template.md`: A privacy-safe template the user can copy into a separate local profile file.
+- `scripts/boss_cdp.py`: A visible Chrome/Edge CDP helper for the ordinary-browser fallback path when Playwright or in-app browser control loses the Boss tab, returns `about:blank`, or cannot distinguish search results from a homepage/login/security redirect.
 - `agents/openai.yaml`: Human-facing metadata for Codex skill lists.
 
-No scripts are required for the first version. Browser work is too platform-dependent and should remain instruction-driven unless repeated usage reveals stable helper tasks.
+The CDP helper is only a same-session browser-control aid. It must not call Boss backend APIs, bypass login/security checks, mutate hidden app state, or replace the visible authenticated browser session after login.
 
 ## Workflow
 
@@ -65,8 +66,9 @@ No scripts are required for the first version. Browser work is too platform-depe
    - Never request or store Boss credentials.
    - After the user confirms login, continue in that same visible browser session using `$computer-use:computer-use` on Windows when available for search, scrolling, job inspection, applications, messages, and HR replies.
    - Follow Computer Use setup, app/window discovery, screenshot/accessibility capture, scroll, click, and text-entry rules before declaring desktop control unavailable.
+   - If Computer Use and in-app/headed browser control cannot keep the Boss tab stable, use the ordinary Chrome/Edge CDP helper only against a visible browser session. Prefer `status` and visible UI `search`; if the visible search UI accepts the query but leaves the recommendation list unchanged, the helper may navigate that same visible page to the equivalent jobs query URL and report a fallback marker. Use the separate `direct` command for explicit diagnostics.
    - Do not use PowerShell SendKeys, Windows Run, terminal UI automation, guessed window handles, or unrelated foreground scripting to drive the browser.
-   - If same-session control is unavailable, say so and fall back to pasted text, screenshots, or manual handoff rather than using a separate logged-out/headless session.
+   - If every same-session visible browser control path is unavailable, say so and ask whether the user wants pasted text, screenshots, or manual handoff rather than using a separate logged-out/headless session.
 
 3. Search and inspect jobs:
    - Use the user's target roles and filters.
@@ -140,6 +142,8 @@ For a 50-job batch, the skill should return a sorted ranking table with score, d
 Validate the skill without sending real applications:
 
 - Run the skill validator for frontmatter and naming.
+- Compile and run the CDP helper tests without starting a real Boss application flow.
+- Verify the helper returns structured JSON for unavailable CDP ports; classifies homepage, results, login, security check, and lost-control states; and recovers when visible UI search does not retain the query.
 - Forward-test against pasted sample job descriptions.
 - Simulate browser workflow using a mock page or manual copy-paste content.
 - Check that every outward action includes a confirmation gate.
@@ -147,6 +151,6 @@ Validate the skill without sending real applications:
 
 ## Open Decisions
 
-The first version will not include a deterministic browser script. Use `$computer-use:computer-use` for the visible real browser on Windows when possible; add a script later only if the repeated browser steps become stable and safe enough to automate.
+The CDP helper is included for repeated ordinary Chrome/Edge recovery steps, but it remains subordinate to `$computer-use:computer-use` and other same-session visible browser control paths. Real Boss login, CAPTCHA, identity/security checks, applications, and message sends still require the visible browser workflow and the user-approval/delegation gates above.
 
 The first version will not create a real resume file. It will include only a privacy-safe template and instruct the user to store real resume/profile data outside the skill package.
